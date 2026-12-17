@@ -6,6 +6,8 @@ import { Position, CELL_SIZE, GRID_SIZE, GAME_SPEED } from "@/lib/types";
 import { useSnakeGame } from "@/lib/hooks/use-snake-game";
 import { Button } from "@/components/ui/button";
 import { Analytics } from "@vercel/analytics/react";
+import { useTranslations } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 interface Particle {
   id: number;
@@ -18,6 +20,7 @@ interface Particle {
 }
 
 export function GameBoard() {
+  const { t, lang } = useTranslations();
   const [isClient, setIsClient] = useState(false);
   const { gameState, moveSnake, changeDirection, resetGame } = useSnakeGame();
   const gameLoopRef = useRef<NodeJS.Timeout | null>(null);
@@ -31,6 +34,14 @@ export function GameBoard() {
   const [lastDirection, setLastDirection] = useState<string | null>(null);
   const directionDebounceRef = useRef<NodeJS.Timeout | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
+
+  // Force re-render when language changes
+  const [, forceRender] = useState({});
+  useEffect(() => {
+    forceRender({});
+  }, [lang]);
+
+  console.log("GameBoard rendering, current lang:", lang);
 
   useEffect(() => {
     setIsClient(true);
@@ -243,7 +254,10 @@ export function GameBoard() {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <h5 className="text-xl font-bold">Score: {gameState.score}</h5>
+      <h5 className="text-xl font-bold">
+        {t.score}: {gameState.score}
+      </h5>
+      <LanguageSwitcher />
       <motion.div
         ref={boardRef}
         style={{
@@ -296,7 +310,7 @@ export function GameBoard() {
             })
           )}
 
-        {!isClient && <p className="text-center ">加载中...</p>}
+        {!isClient && <p className="text-center ">{t.loading}</p>}
         <Analytics />
         <AnimatePresence>
           {particles.map((particle) => (
@@ -329,26 +343,26 @@ export function GameBoard() {
           <div className="items-center justify-center bg-black bg-opacity-50 text-white">
             <div className="text-center p-4 bg-gray-800 rounded-lg">
               <div className="mb-4 space-y-2 text-sm">
-                <p>🍎 红色普通食物 </p>
-                <p>🌟 黄色传送食物 </p>
-                <p>🔄 蓝色反向食物 </p>
+                <p>{t.foodTypes.regular}</p>
+                <p>{t.foodTypes.teleport}</p>
+                <p>{t.foodTypes.reverse}</p>
               </div>
-              <p className="text-xl font-bold mb-2">准备开始</p>
-              <p>按方向键开始游戏</p>
-              <p className="mt-2 text-sm">或在屏幕上滑动控制方向</p>
+              <p className="text-xl font-bold mb-2">{t.startScreen.title}</p>
+              <p>{t.startScreen.instructions}</p>
+              <p className="mt-2 text-sm">{t.startScreen.touchInstructions}</p>
             </div>
           </div>
         )}
         {gameState.isGameOver && (
           <div className="flex flex-col items-center gap-2">
             <p className="text-red-500 font-bold border-2 border-red-500 rounded-md px-4 py-2">
-              Game Over!
+              {t.gameOver}
             </p>
             <Button
               onClick={resetGame}
               className="bg-red-500 hover:bg-red-600 text-white border-2 border-red-500 font-bold text-base px-4 py-2"
             >
-              Play Again (Enter)
+              {t.playAgain}
             </Button>
           </div>
         )}
